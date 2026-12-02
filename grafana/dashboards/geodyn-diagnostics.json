@@ -1,49 +1,181 @@
 {
-  "title": "Geodynamic simulation diagnostics",
-  "uid": "geodyn-diagnostics",
-  "schemaVersion": 39,
-  "version": 1,
-  "editable": true,
-  "time": { "from": "2000-01-01T00:00:00Z", "to": "2000-01-01T04:00:00Z" },
-  "templating": {
+  "annotations": {
     "list": [
       {
-        "name": "run",
-        "label": "Run",
-        "type": "query",
-        "datasource": { "type": "grafana-postgresql-datasource", "uid": "geodyndb" },
-        "query": "SELECT DISTINCT run_id FROM diagnostics ORDER BY 1",
-        "refresh": 1,
-        "includeAll": false
-      },
-      {
-        "name": "quantity",
-        "label": "Quantity",
-        "type": "query",
-        "datasource": { "type": "grafana-postgresql-datasource", "uid": "geodyndb" },
-        "query": "SELECT DISTINCT quantity FROM diagnostics WHERE run_id = '$run' ORDER BY 1",
-        "refresh": 2,
-        "includeAll": false
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
       }
     ]
   },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": 2,
+  "links": [],
   "panels": [
     {
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "geodyndb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 1,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 11,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
       "id": 1,
-      "type": "timeseries",
-      "title": "$quantity (x-axis: model step, shown as seconds after 2000-01-01)",
-      "gridPos": { "h": 11, "w": 24, "x": 0, "y": 0 },
-      "datasource": { "type": "grafana-postgresql-datasource", "uid": "geodyndb" },
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        },
+        "xField": "Time (Myr)"
+      },
+      "pluginVersion": "11.3.0",
       "targets": [
         {
-          "refId": "A",
-          "datasource": { "type": "grafana-postgresql-datasource", "uid": "geodyndb" },
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "geodyndb"
+          },
           "editorMode": "code",
-          "format": "time_series",
+          "format": "table",
           "rawQuery": true,
-          "rawSql": "SELECT ts AS time, value FROM diagnostics WHERE run_id = '$run' AND quantity = '$quantity' AND $__timeFilter(ts) ORDER BY ts"
+          "rawSql": "SELECT sim_time / 3.15576e13 AS \"Time (Myr)\", value AS \"$quantity\"\nFROM diagnostics\nWHERE run_id = '$run' AND quantity = '$quantity'\nORDER BY sim_time",
+          "refId": "A",
+          "sql": {
+            "columns": [
+              {
+                "parameters": [],
+                "type": "function"
+              }
+            ],
+            "groupBy": [
+              {
+                "property": {
+                  "type": "string"
+                },
+                "type": "groupBy"
+              }
+            ],
+            "limit": 50
+          }
         }
-      ]
+      ],
+      "title": "$quantity versus time (Myr)",
+      "transparent": true,
+      "type": "trend"
     }
-  ]
+  ],
+  "preload": false,
+  "schemaVersion": 40,
+  "tags": [],
+  "templating": {
+    "list": [
+      {
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "geodyndb"
+        },
+        "includeAll": false,
+        "label": "Run",
+        "name": "run",
+        "query": "SELECT DISTINCT run_id FROM diagnostics ORDER BY 1",
+        "refresh": 1,
+        "type": "query"
+      },
+      {
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "geodyndb"
+        },
+        "includeAll": false,
+        "label": "Quantity",
+        "name": "quantity",
+        "query": "SELECT DISTINCT quantity FROM diagnostics WHERE run_id = '$run' ORDER BY 1",
+        "refresh": 2,
+        "type": "query"
+      }
+    ]
+  },
+  "time": {
+    "from": "2000-01-01T00:00:00Z",
+    "to": "2000-01-01T04:00:00Z"
+  },
+  "timepicker": {},
+  "timezone": "",
+  "title": "Geodynamic simulation diagnostics",
+  "uid": "geodyn-diagnostics",
+  "version": 2,
+  "weekStart": ""
 }
