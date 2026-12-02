@@ -2,18 +2,22 @@
 
 Examples:
   geodyn-ingest run01 sample_data/model_01/earthDIM_time.dat
-  geodyn-ingest run01 sample_data/model_01/TTGmass.dat --kind crustalmass
+  geodyn-ingest run01 sample_data/model_01/earthDIM_time.dat --derive --window 20
+  geodyn-ingest run01 sample_data/model_01/TTGmass.dat --kind crustalmass \\
+      --derive --par-file sample_data/model_01/earthDIM_parameters.dat
   geodyn-ingest run01_plates sample_data/model_01/earthDIM_plates_analyse.dat --kind plates
-  geodyn-ingest run01_potT sample_data/model_01/potentialT.dat --kind potential_temp
-  geodyn-ingest run01 sample_data/model_01/earthDIM_time.dat --quantities Tmean Vrms
+  geodyn-ingest run01_potential sample_data/model_01/potentialT.dat --kind potential_temp
 
-Several file kinds can be loaded into the same run: each ingest replaces only the
-quantities it writes, so quantity names must be unique across kinds.
+With --derive the analysis functions are applied and the results are stored as extra
+quantities: Qtop_TW, Qbot_TW, Tmean_smooth, Vrms_smooth (timeseries), mobility_smooth
+(plates), TTG_mass_kg (crustalmass, needs --par-file) and potential_T = t200 + sd200
+(potential_temp).
 """
 
 import argparse
 
-from . import db, io
+from . import db, derive, io
+from .analysis import determine_domain_scaling
 
 # kind -> reader, step column (None = use the row number), columns, default quantities
 KINDS = {
@@ -28,6 +32,22 @@ KINDS = {
 }
 
 
+def apply_derive(kind, df, window, par_file, parser):
+    """Return (DataFrame with derived columns, names of the new quantities)."""
+    if kind == "timeseries":
+        return derive.derive_timeseries(df, window), derive.DERIVED_TIMESERIES
+    if kind == "plates":
+        return derive.derive_plates(df, window), derive.DERIVED_PLATES
+    if kind == "potential_temp":
+        return derive.derive_potential_temp(df), derive.DERIVED_POTENTIAL_TEMP
+    if kind == "crustalmass":
+        if not par_file:
+            parser.error("--derive with --kind crustalmass needs --par-file")
+        scaling = determine_domain_scaling(par_file)
+        return derive.derive_crustalmass(df, scaling), derive.DERIVED_CRUSTALMASS
+    parser.error(f"--derive is not available for --kind {kind}")  # not reached: all kinds handled
+
+
 def main(argv=None) -> None:
     parser = argparse.ArgumentParser(
         prog="geodyn-ingest", description="Load a simulation output file into the database."
@@ -38,16 +58,29 @@ def main(argv=None) -> None:
                         help="Which file format this is (default: timeseries)")
     parser.add_argument("--quantities", nargs="+", default=None,
                         help="Columns to store (default depends on --kind)")
+    parser.add_argument("--derive", action="store_true",
+                        help="Also compute and store derived quantities")
+    parser.add_argument("--window", type=int, default=10,
+                        help="Moving-average window for derived quantities (default: 10)")
+    parser.add_argument("--par-file", default=None,
+                        help="Parameter file (needed to derive crustal mass)")
     parser.add_argument("--database-url", default=None, help="Defaults to $DATABASE_URL")
     args = parser.parse_args(argv)
 
     reader, step_col, columns, default_quantities = KINDS[args.kind]
-    quantities = args.quantities or default_quantities
-    unknown = [q for q in quantities if q not in columns]
-    if unknown:
-        parser.error(f"Unknown quantities for '{args.kind}': {unknown}. Choose from {columns}")
-
     df = reader(args.dat_file)
+
+    extra = []
+    if args.derive:
+        df, extra = apply_derive(args.kind, df, args.window, args.par_file, parser)
+
+    quantities = args.quantities or (default_quantities + extra)
+    unknown = [q for q in quantities if q not in list(columns) + extra]
+    if unknown:
+        parser.error(
+            f"Unknown quantities for '{args.kind}': {unknown}. Choose from {list(columns) + extra}"
+        )
+
     if step_col is None:  # this file has no step column: use the row number
         step_col = "row"
         df[step_col] = range(len(df))
