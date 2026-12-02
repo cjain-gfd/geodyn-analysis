@@ -1,0 +1,10 @@
+.git
+.github
+.pytest_cache
+.ruff_cache
+__pycache__
+*.egg-info
+geodyn.db
+docs
+sample_data
+.DS_Store
