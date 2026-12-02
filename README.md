@@ -10,7 +10,7 @@ The project was built with Claude. Claude wrote the first versions of the Postgr
 the REST API and the Grafana setup. The readers, analysis functions, the choice of diagnostics, the sample data
 and the tests that check them against known values are my own work. I adapted, debugged and tested the rest.
 
-The sample data is a small subset of [published data on Zenodo](https://doi.org/10.5281/zenodo.22734907)), which
+The sample data is a small subset of [published data on Zenodo](https://doi.org/10.5281/zenodo.22734907), which
 is supplementary to [this publication](https://doi.org/10.1029/2026JB034564).
 
 ```mermaid
