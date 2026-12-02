@@ -22,6 +22,8 @@ flowchart LR
 ```
 
 ## Demo
+![Potential T, mobility and TTG mass over time](docs/diagnostics.png)
+
 
 ### REST API
 
@@ -77,6 +79,17 @@ geodyn-ingest run01_plates sample_data/model_01/earthDIM_plates_analyse.dat --ki
 geodyn-ingest run01_potential sample_data/model_01/potentialT.dat --kind potential_temp
 ```
 
+### Derived quantities and plots
+
+`--derive` applies the analysis functions and stores the results as extra quantities:
+
+```bash
+geodyn-ingest run01 sample_data/model_01/earthDIM_time.dat --derive --window 20
+geodyn-ingest run01 sample_data/model_01/TTGmass.dat --kind crustalmass --derive \
+    --par-file sample_data/model_01/earthDIM_parameters.dat
+geodyn-plot sample_data/model_01 -o docs/diagnostics.png
+```
+
 ## Development
 
 ```bash
@@ -97,12 +110,18 @@ Tests use a temporary SQLite database, so they need no running services. CI
 | `src/geodyn/db.py` | Long-format storage of diagnostics (PostgreSQL/SQLite) |
 | `src/geodyn/api.py` | FastAPI app: `/runs`, `/runs/{id}/diagnostics` |
 | `src/geodyn/cli.py` | `geodyn-ingest` command |
+| `src/geodyn/derive.py` | Derived quantities: heat flow, smoothing, cumulative TTG mass, potential T |
+| `src/geodyn/plots.py` | Diagnostic figures and the `geodyn-plot` command |
 | `grafana/` | Provisioned data source and dashboard |
 
 ## Notes
 
 - Simulation time is not wall-clock time, so each model step is stored as a timestamp
   (`2000-01-01` + step seconds) to work with Grafana's time-series panel.
+- Model time is in seconds; plots show Myr.
+- Potential temperature is `t200 + sd200` (°C).
+- `potentialT.dat` has no step column, so the row number is used. Ingest it under its own run ID.
+- Re-ingesting replaces only the quantities being written, so re-run with `--derive` after changing `--window`.
 - Demo credentials in `docker-compose.yml` are for local use only.
 
 ## License

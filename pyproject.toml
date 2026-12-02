@@ -10,6 +10,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 dependencies = [
+    "matplotlib",
     "numpy",
     "pandas",
     "sqlalchemy>=2.0",
@@ -23,6 +24,7 @@ dev = ["pytest", "httpx", "ruff"]
 
 [project.scripts]
 geodyn-ingest = "geodyn.cli:main"
+geodyn-plot = "geodyn.plots:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
