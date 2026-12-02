@@ -1,0 +1,15 @@
+apiVersion: 1
+datasources:
+  - name: GeodynDB
+    uid: geodyndb
+    type: grafana-postgresql-datasource
+    access: proxy
+    url: db:5432
+    user: geodyn
+    isDefault: true
+    jsonData:
+      database: geodyn
+      sslmode: disable
+      postgresVersion: 1600
+    secureJsonData:
+      password: geodyn

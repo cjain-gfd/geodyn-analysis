@@ -1,0 +1,49 @@
+{
+  "title": "Geodynamic simulation diagnostics",
+  "uid": "geodyn-diagnostics",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "time": { "from": "2000-01-01T00:00:00Z", "to": "2000-01-01T00:05:00Z" },
+  "templating": {
+    "list": [
+      {
+        "name": "run",
+        "label": "Run",
+        "type": "query",
+        "datasource": { "type": "grafana-postgresql-datasource", "uid": "geodyndb" },
+        "query": "SELECT DISTINCT run_id FROM diagnostics ORDER BY 1",
+        "refresh": 1,
+        "includeAll": false
+      },
+      {
+        "name": "quantity",
+        "label": "Quantity",
+        "type": "query",
+        "datasource": { "type": "grafana-postgresql-datasource", "uid": "geodyndb" },
+        "query": "SELECT DISTINCT quantity FROM diagnostics WHERE run_id = '$run' ORDER BY 1",
+        "refresh": 2,
+        "includeAll": false
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "$quantity (x-axis: model step, shown as seconds after 2000-01-01)",
+      "gridPos": { "h": 11, "w": 24, "x": 0, "y": 0 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "geodyndb" },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "grafana-postgresql-datasource", "uid": "geodyndb" },
+          "editorMode": "code",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT ts AS time, value FROM diagnostics WHERE run_id = '$run' AND quantity = '$quantity' AND $__timeFilter(ts) ORDER BY ts"
+        }
+      ]
+    }
+  ]
+}
