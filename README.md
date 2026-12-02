@@ -22,6 +22,11 @@ flowchart LR
 ```
 
 ## Demo
+
+### Diagnostics figure
+
+Created with `geodyn-plot` from a subset of the full published dataset.
+
 ![Potential T, mobility and TTG mass over time](docs/diagnostics.png)
 
 
@@ -35,7 +40,11 @@ Querying one quantity of a stored run (`GET /runs/run01/diagnostics?quantity=Tcm
 
 ![API response with the core-mantle boundary temperature as a time series](docs/api-response.png)
 
-<!-- TODO: add a screenshot of the Grafana dashboard (docs/grafana-dashboard.png) once it is built. -->
+
+### Grafana dashboard
+
+![Grafana dashboard showing the mean mantle temperature versus time in Myr](docs/grafana-dashboard.png)
+
 
 ## Quick start
 
@@ -116,9 +125,8 @@ Tests use a temporary SQLite database, so they need no running services. CI
 
 ## Notes
 
-- Simulation time is not wall-clock time, so each model step is stored as a timestamp
-  (`2000-01-01` + step seconds) to work with Grafana's time-series panel.
-- Model time is in seconds; plots show Myr.
+- Each model step is stored as a timestamp (2000-01-01 + step seconds).
+  Model time is in seconds; the plots and the dashboard show Myr.
 - Potential temperature is `t200 + sd200` (°C).
 - `potentialT.dat` has no step column, so the row number is used. Ingest it under its own run ID.
 - Re-ingesting replaces only the quantities being written, so re-run with `--derive` after changing `--window`.
@@ -126,4 +134,4 @@ Tests use a temporary SQLite database, so they need no running services. CI
 
 ## License
 
-MIT
+Code: MIT. Sample data in `sample_data/`: CC BY 4.0, see [sample_data/LICENSE-DATA.md](sample_data/LICENSE-DATA.md) (trimmed subset of the Zenodo record).
