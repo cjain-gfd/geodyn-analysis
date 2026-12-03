@@ -107,8 +107,8 @@ ruff check .
 pytest
 ```
 
-Tests use a temporary SQLite database, so they need no running services. CI
-(GitHub Actions, plus an equivalent `.gitlab-ci.yml`) runs lint and tests on every push.
+Tests use a temporary SQLite database, so they need no running services.
+CI (GitHub Actions) runs lint and tests on every push and checks that the Docker image builds.
 
 ## Project layout
 
