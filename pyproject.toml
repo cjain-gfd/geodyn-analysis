@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 dependencies = [
-    "matplotlib",
+    "matplotlib>=3.9,<3.11",
     "numpy",
     "pandas",
     "sqlalchemy>=2.0",
@@ -31,6 +31,9 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+filterwarnings = [
+    "ignore::DeprecationWarning:matplotlib.*",
+]
 
 [tool.ruff]
 line-length = 100
